@@ -228,6 +228,13 @@
     max-width:94vw;word-break:break-all;
   }
   .lb-sub{color:var(--lb-sub);font-size:12px;font-weight:500;margin-top:2px}
+  .backup-row{text-align:center;margin:18px 0 28px}
+  #backupBtn{
+    font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+    padding:10px 18px;border-radius:999px;
+    border:1.5px solid var(--border);background:var(--search-bg);color:var(--sub);
+  }
+  #backupBtn:disabled{opacity:.55;cursor:default}
   .lb-close{
     position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:999px;
     background:var(--lb-btn-bg);color:var(--lb-btn-text);font-size:20px;display:grid;place-items:center;
@@ -260,6 +267,7 @@
   <p class="meta" id="meta"></p>
   <main class="grid" id="grid"></main>
   <p class="empty" id="empty" hidden>該当するコーデがありません</p>
+  <p class="backup-row"><button id="backupBtn" type="button">アプリ用バックアップをダウンロード</button></p>
 </div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="フレンドカード拡大表示">
@@ -435,6 +443,83 @@ lb.addEventListener("touchend", function (e) {
 }, { passive: true });
 
 render();
+
+/* Build an Aipri QR-folder app backup (friends scope) from DATA on
+   the spot: one player （めいび), one character per tab, one coord per
+   card, photo stored as-is. IDs are deterministic (slug + image
+   number) so re-importing overwrites instead of duplicating; the
+   import replaces the whole player record, so thumbnails chosen in
+   the app reset. Mirrors make_backup.py. */
+function blobToDataUrl(blob) {
+  return new Promise(function (resolve, reject) {
+    var r = new FileReader();
+    r.onload = function () { resolve(r.result); };
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+document.getElementById("backupBtn").addEventListener("click", function () {
+  var btn = this;
+  var total = DATA.reduce(function (n, c) { return n + c.cards.length; }, 0);
+  var done = 0;
+  btn.disabled = true;
+  btn.textContent = "バックアップ作成中… 0/" + total;
+  var charsP = DATA.map(function (entry) {
+    var coordsP = entry.cards.map(function (card) {
+      var parts = card.src.split("/");
+      var slug = parts[1];
+      var num = parts[2].replace(/\.[^.]+$/, "");
+      return fetch(card.src).then(function (res) {
+        if (!res.ok) throw new Error(card.src);
+        return res.blob();
+      }).then(blobToDataUrl).then(function (url) {
+        done++;
+        btn.textContent = "バックアップ作成中… " + done + "/" + total;
+        return {
+          id: "cfc-" + slug + "-" + num,
+          name: card.name,
+          filled: true, type: "photo", verified: false, exact: false,
+          payloadB64: "", qrImage: "", photoImage: url,
+          thumbPhoto: "", thumb: null
+        };
+      });
+    });
+    return Promise.all(coordsP).then(function (coords) {
+      return {
+        id: "cfc-char-" + entry.cards[0].src.split("/")[1],
+        name: entry.name, coordMemo: "", memo: "",
+        filled: false, type: "photo", verified: false, exact: false,
+        payloadB64: "", qrImage: "", photoImage: "",
+        thumbPhoto: "", thumb: null, coords: coords
+      };
+    });
+  });
+  Promise.all(charsP).then(function (chars) {
+    var doc = {
+      app: "aipri-qr-folder", version: 1,
+      exportedAt: new Date().toISOString(),
+      scope: "friends",
+      cards: [{
+        id: "cfc-player-meibi", kind: "friend", name: "めいび",
+        memo: "", fav: false, chars: chars, createdAt: Date.now()
+      }],
+      codes: []
+    };
+    var blob = new Blob([JSON.stringify(doc)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "aipri_backup_friends_meibi.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    btn.textContent = "アプリ用バックアップをダウンロード";
+    btn.disabled = false;
+  }).catch(function () {
+    btn.textContent = "失敗しちゃった…もう一回押してね";
+    btn.disabled = false;
+  });
+});
 </script>
 </body>
 </html>
