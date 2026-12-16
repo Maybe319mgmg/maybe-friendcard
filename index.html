@@ -494,7 +494,7 @@ document.getElementById("backupBtn").addEventListener("click", function () {
         done++;
         btn.textContent = "バックアップ作成中… " + done + "/" + total;
         return {
-          id: "cfc-" + slug + "-" + num,
+          id: card.id || ("cfc-" + slug + "-" + num),
           name: card.name,
           filled: true, type: "photo", verified: false, exact: false,
           payloadB64: "", qrImage: "", photoImage: url,
