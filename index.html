@@ -508,7 +508,7 @@ document.getElementById("backupBtn").addEventListener("click", function () {
     var blob = new Blob([JSON.stringify(doc)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "aipri_backup_friends_meibi.json";
+    a.download = "aipri_backup_friends_maybe.json";
     document.body.appendChild(a);
     a.click();
     a.remove();
