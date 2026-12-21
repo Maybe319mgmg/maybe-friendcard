@@ -241,6 +241,21 @@
         "id": "cfc-meibi-048",
         "name": "ラブエレメンツ",
         "src": "images/meibi/ラブエレメンツ.jpg"
+      },
+      {
+        "id": "cfc-meibi-049",
+        "name": "かみコーデ",
+        "src": "images/meibi/かみコーデ.jpg"
+      },
+      {
+        "id": "cfc-meibi-050",
+        "name": "ときのコーデ",
+        "src": "images/meibi/ときのコーデ.jpg"
+      },
+      {
+        "id": "cfc-meibi-051",
+        "name": "ゴージャスクリスマスホワイトパステル",
+        "src": "images/meibi/ゴージャスクリスマスホワイトパステル.jpg"
       }
     ]
   },
@@ -461,6 +476,21 @@
         "id": "cfc-noeru-043",
         "name": "ヴァンパイアガールホワイト",
         "src": "images/noeru/ヴァンパイアガールホワイト.jpg"
+      },
+      {
+        "id": "cfc-noeru-044",
+        "name": "ジャニスかみコーデ",
+        "src": "images/noeru/ジャニスかみコーデ.jpg"
+      },
+      {
+        "id": "cfc-noeru-045",
+        "name": "ゴージャスクリスマスパープル",
+        "src": "images/noeru/ゴージャスクリスマスパープル.jpg"
+      },
+      {
+        "id": "cfc-noeru-046",
+        "name": "ゴージャスクリスマスレッド",
+        "src": "images/noeru/ゴージャスクリスマスレッド.jpg"
       }
     ]
   },
